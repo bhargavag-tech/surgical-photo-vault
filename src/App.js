@@ -4,8 +4,8 @@ import Compressor from "compressorjs";
 import ResearchPage from "./ResearchPage";
 
 const supabase = createClient(
-  "https://odeksfrfjptbjlzzeohk.supabase.co",
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kZWtzZnJmanB0Ympsenplb2hrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQyMDIwMDQsImV4cCI6MjA4OTc3ODAwNH0.ykC9pbZyq6ceV0nyBZM0AMHTszIXVopTDsQjrorZ278"
+  process.env.https://odeksfrfjptbjlzzeohk.supabase.co,
+  process.env.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kZWtzZnJmanB0Ympsenplb2hrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQyMDIwMDQsImV4cCI6MjA4OTc3ODAwNH0.ykC9pbZyq6ceV0nyBZM0AMHTszIXVopTDsQjrorZ278
 );
 
 const CATEGORIES = [
@@ -508,7 +508,7 @@ function PatientDetail({ patient, onBack, onDeleted }) {
   const [lightbox, setLightbox]       = useState(null);
   const [activePhaseTab, setActivePhaseTab] = useState("all");
 
-  useEffect(() => { fetchAll(); }, []);
+  useEffect(() => { fetchAll(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchAll = async () => {
     const { data } = await supabase.from("patient_photos").select("*")
