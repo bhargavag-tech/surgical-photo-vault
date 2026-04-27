@@ -15,127 +15,124 @@ const CATEGORIES = [
   "Orthognathic Surgery","Microsurgery","Other",
 ];
 
-// Each checklist item: { label, phase }
-// phase drives which tab it appears under but filename = label
 const PHOTO_CHECKLIST = {
   "Burns": [
-    { label:"Wound bed full view",       phase:"preop"   },
-    { label:"Wound bed close-up",        phase:"preop"   },
-    { label:"Wound depth assessment",    phase:"preop"   },
-    { label:"Flap or graft design marked", phase:"preop" },
-    { label:"Donor site",                phase:"intraop" },
-    { label:"Graft harvest",             phase:"intraop" },
-    { label:"Graft inset",               phase:"intraop" },
-    { label:"Post-op day 1",             phase:"postop"  },
-    { label:"Post-op day 5",             phase:"postop"  },
-    { label:"Post-op day 14",            phase:"postop"  },
-    { label:"1 month result",            phase:"postop"  },
-    { label:"3 month result",            phase:"postop"  },
-    { label:"Scar at 6 months",          phase:"postop"  },
+    { label:"Wound bed full view",         phase:"preop"   },
+    { label:"Wound bed close-up",          phase:"preop"   },
+    { label:"Wound depth assessment",      phase:"preop"   },
+    { label:"Flap or graft design marked", phase:"preop"   },
+    { label:"Donor site",                  phase:"intraop" },
+    { label:"Graft harvest",               phase:"intraop" },
+    { label:"Graft inset",                 phase:"intraop" },
+    { label:"Post-op day 1",               phase:"postop"  },
+    { label:"Post-op day 5",               phase:"postop"  },
+    { label:"Post-op day 14",              phase:"postop"  },
+    { label:"1 month result",              phase:"postop"  },
+    { label:"3 month result",              phase:"postop"  },
+    { label:"Scar at 6 months",            phase:"postop"  },
   ],
   "Free Flaps": [
-    { label:"Defect pre-flap",           phase:"preop"   },
-    { label:"Flap design marked",        phase:"preop"   },
-    { label:"Doppler perforator marked", phase:"preop"   },
-    { label:"Flap elevation",            phase:"intraop" },
-    { label:"Pedicle dissection",        phase:"intraop" },
-    { label:"Anastomosis site",          phase:"intraop" },
-    { label:"Flap inset",                phase:"intraop" },
-    { label:"Donor site closure",        phase:"intraop" },
-    { label:"Flap day 1 colour",         phase:"postop"  },
-    { label:"Flap day 3 check",          phase:"postop"  },
-    { label:"Flap day 5 check",          phase:"postop"  },
-    { label:"1 month result",            phase:"postop"  },
-    { label:"3 month result",            phase:"postop"  },
+    { label:"Defect pre-flap",             phase:"preop"   },
+    { label:"Flap design marked",          phase:"preop"   },
+    { label:"Doppler perforator marked",   phase:"preop"   },
+    { label:"Flap elevation",              phase:"intraop" },
+    { label:"Pedicle dissection",          phase:"intraop" },
+    { label:"Anastomosis site",            phase:"intraop" },
+    { label:"Flap inset",                  phase:"intraop" },
+    { label:"Donor site closure",          phase:"intraop" },
+    { label:"Flap day 1 colour",           phase:"postop"  },
+    { label:"Flap day 3 check",            phase:"postop"  },
+    { label:"Flap day 5 check",            phase:"postop"  },
+    { label:"1 month result",              phase:"postop"  },
+    { label:"3 month result",              phase:"postop"  },
   ],
   "Pedicled Flaps": [
-    { label:"Defect size",               phase:"preop"   },
-    { label:"Flap design marked",        phase:"preop"   },
-    { label:"Flap elevation",            phase:"intraop" },
-    { label:"Flap inset",                phase:"intraop" },
-    { label:"Donor site",                phase:"intraop" },
-    { label:"Post-op day 5",             phase:"postop"  },
-    { label:"1 month result",            phase:"postop"  },
-    { label:"3 month result",            phase:"postop"  },
+    { label:"Defect size",                 phase:"preop"   },
+    { label:"Flap design marked",          phase:"preop"   },
+    { label:"Flap elevation",              phase:"intraop" },
+    { label:"Flap inset",                  phase:"intraop" },
+    { label:"Donor site",                  phase:"intraop" },
+    { label:"Post-op day 5",               phase:"postop"  },
+    { label:"1 month result",              phase:"postop"  },
+    { label:"3 month result",              phase:"postop"  },
   ],
   "Facial Fractures": [
-    { label:"Frontal view",              phase:"preop"   },
-    { label:"Lateral left",              phase:"preop"   },
-    { label:"Lateral right",             phase:"preop"   },
-    { label:"Worm's eye view",           phase:"preop"   },
-    { label:"Bird's eye view",           phase:"preop"   },
-    { label:"Intraoral occlusion",       phase:"preop"   },
-    { label:"Fracture exposure",         phase:"intraop" },
-    { label:"Plate fixation",            phase:"intraop" },
-    { label:"Post-op frontal",           phase:"postop"  },
-    { label:"Post-op lateral",           phase:"postop"  },
-    { label:"Post-op OPG",               phase:"postop"  },
-    { label:"3 month result",            phase:"postop"  },
+    { label:"Frontal view",                phase:"preop"   },
+    { label:"Lateral left",                phase:"preop"   },
+    { label:"Lateral right",               phase:"preop"   },
+    { label:"Worm's eye view",             phase:"preop"   },
+    { label:"Bird's eye view",             phase:"preop"   },
+    { label:"Intraoral occlusion",         phase:"preop"   },
+    { label:"Fracture exposure",           phase:"intraop" },
+    { label:"Plate fixation",              phase:"intraop" },
+    { label:"Post-op frontal",             phase:"postop"  },
+    { label:"Post-op lateral",             phase:"postop"  },
+    { label:"Post-op OPG",                 phase:"postop"  },
+    { label:"3 month result",              phase:"postop"  },
   ],
   "Cleft Lip & Palate": [
-    { label:"Frontal face",              phase:"preop"   },
-    { label:"Lip close-up",              phase:"preop"   },
-    { label:"Intraoral palate",          phase:"preop"   },
-    { label:"Nasal view",                phase:"preop"   },
-    { label:"Repair intraop",            phase:"intraop" },
-    { label:"Post-op day 7",             phase:"postop"  },
-    { label:"1 month result",            phase:"postop"  },
-    { label:"3 month result",            phase:"postop"  },
+    { label:"Frontal face",                phase:"preop"   },
+    { label:"Lip close-up",                phase:"preop"   },
+    { label:"Intraoral palate",            phase:"preop"   },
+    { label:"Nasal view",                  phase:"preop"   },
+    { label:"Repair intraop",              phase:"intraop" },
+    { label:"Post-op day 7",               phase:"postop"  },
+    { label:"1 month result",              phase:"postop"  },
+    { label:"3 month result",              phase:"postop"  },
   ],
   "Skin Grafting": [
-    { label:"Recipient bed",             phase:"preop"   },
-    { label:"Graft harvest site",        phase:"intraop" },
-    { label:"Graft inset",               phase:"intraop" },
-    { label:"Tie-over dressing",         phase:"intraop" },
-    { label:"Day 5 graft take",          phase:"postop"  },
-    { label:"Day 14 result",             phase:"postop"  },
-    { label:"1 month result",            phase:"postop"  },
-    { label:"Donor site healed",         phase:"postop"  },
+    { label:"Recipient bed",               phase:"preop"   },
+    { label:"Graft harvest site",          phase:"intraop" },
+    { label:"Graft inset",                 phase:"intraop" },
+    { label:"Tie-over dressing",           phase:"intraop" },
+    { label:"Day 5 graft take",            phase:"postop"  },
+    { label:"Day 14 result",               phase:"postop"  },
+    { label:"1 month result",              phase:"postop"  },
+    { label:"Donor site healed",           phase:"postop"  },
   ],
   "Hand Surgery": [
-    { label:"Dorsal view",               phase:"preop"   },
-    { label:"Palmar view",               phase:"preop"   },
-    { label:"Lateral view",              phase:"preop"   },
-    { label:"X-ray",                     phase:"preop"   },
-    { label:"Intraop dissection",        phase:"intraop" },
-    { label:"Repair or reconstruction",  phase:"intraop" },
-    { label:"Active motion post-op",     phase:"postop"  },
-    { label:"Passive motion post-op",    phase:"postop"  },
-    { label:"3 month result",            phase:"postop"  },
+    { label:"Dorsal view",                 phase:"preop"   },
+    { label:"Palmar view",                 phase:"preop"   },
+    { label:"Lateral view",                phase:"preop"   },
+    { label:"X-ray",                       phase:"preop"   },
+    { label:"Intraop dissection",          phase:"intraop" },
+    { label:"Repair or reconstruction",    phase:"intraop" },
+    { label:"Active motion post-op",       phase:"postop"  },
+    { label:"Passive motion post-op",      phase:"postop"  },
+    { label:"3 month result",              phase:"postop"  },
   ],
   "Orthognathic Surgery": [
-    { label:"Frontal face",              phase:"preop"   },
-    { label:"Right lateral",             phase:"preop"   },
-    { label:"Left lateral",              phase:"preop"   },
-    { label:"Dental occlusion",          phase:"preop"   },
-    { label:"Lateral cephalogram",       phase:"preop"   },
-    { label:"Osteotomy intraop",         phase:"intraop" },
-    { label:"Fixation intraop",          phase:"intraop" },
-    { label:"Post-op frontal",           phase:"postop"  },
-    { label:"Post-op occlusion",         phase:"postop"  },
-    { label:"3 month result",            phase:"postop"  },
+    { label:"Frontal face",                phase:"preop"   },
+    { label:"Right lateral",               phase:"preop"   },
+    { label:"Left lateral",                phase:"preop"   },
+    { label:"Dental occlusion",            phase:"preop"   },
+    { label:"Lateral cephalogram",         phase:"preop"   },
+    { label:"Osteotomy intraop",           phase:"intraop" },
+    { label:"Fixation intraop",            phase:"intraop" },
+    { label:"Post-op frontal",             phase:"postop"  },
+    { label:"Post-op occlusion",           phase:"postop"  },
+    { label:"3 month result",              phase:"postop"  },
   ],
   "Microsurgery": [
-    { label:"Defect pre-op",             phase:"preop"   },
-    { label:"Flap design",               phase:"preop"   },
-    { label:"Vessel preparation",        phase:"intraop" },
-    { label:"Anastomosis",               phase:"intraop" },
-    { label:"Flap inset",                phase:"intraop" },
-    { label:"Day 1 flap check",          phase:"postop"  },
-    { label:"Day 3 flap check",          phase:"postop"  },
-    { label:"Day 7 result",              phase:"postop"  },
-    { label:"3 month result",            phase:"postop"  },
+    { label:"Defect pre-op",               phase:"preop"   },
+    { label:"Flap design",                 phase:"preop"   },
+    { label:"Vessel preparation",          phase:"intraop" },
+    { label:"Anastomosis",                 phase:"intraop" },
+    { label:"Flap inset",                  phase:"intraop" },
+    { label:"Day 1 flap check",            phase:"postop"  },
+    { label:"Day 3 flap check",            phase:"postop"  },
+    { label:"Day 7 result",                phase:"postop"  },
+    { label:"3 month result",              phase:"postop"  },
   ],
 };
 
-// Generic checklist for categories without specific prompts
 const GENERIC_CHECKLIST = [
-  { label:"Pre-op frontal view",         phase:"preop"   },
-  { label:"Pre-op close-up",             phase:"preop"   },
-  { label:"Intraop view",                phase:"intraop" },
-  { label:"Post-op day 1",               phase:"postop"  },
-  { label:"Post-op day 7",               phase:"postop"  },
-  { label:"1 month result",              phase:"postop"  },
+  { label:"Pre-op frontal view",           phase:"preop"   },
+  { label:"Pre-op close-up",               phase:"preop"   },
+  { label:"Intraop view",                  phase:"intraop" },
+  { label:"Post-op day 1",                 phase:"postop"  },
+  { label:"Post-op day 7",                 phase:"postop"  },
+  { label:"1 month result",                phase:"postop"  },
 ];
 
 const PHASES = {
@@ -193,13 +190,11 @@ async function exportToFolder(patientsToExport, setStatus) {
       `Exported: ${new Date().toLocaleString("en-IN")}`,
     ].join("\n");
     await writeFileToDir(rootHandle,[catFolder,patFolder],"patient_info.txt",new Blob([info],{type:"text/plain"}));
-    // photos are stored with their label as filename already
     for (const [phase, list] of Object.entries(pat._photos||{})) {
       const phLabel = PHASES[phase]?.label || phase;
       for (const photo of list) {
         try {
           const blob = await fetch(photo.url).then(r=>r.blob());
-          // use stored photo_label as filename, fallback to storage name
           const fname = photo.photo_label
             ? `${safeName(photo.photo_label)}.jpg`
             : `${phLabel}_${photo.id.slice(0,8)}.jpg`;
@@ -212,9 +207,7 @@ async function exportToFolder(patientsToExport, setStatus) {
   setStatus("done"); setTimeout(()=>setStatus(null),3000);
 }
 
-// ════════════════════════════════════════════════════════════
-// OUTCOME MODAL
-// ════════════════════════════════════════════════════════════
+// ── OUTCOME MODAL ────────────────────────────────────────────
 function OutcomeModal({ patientId, existing, onClose, onSaved }) {
   const [f, setF] = useState(existing || {
     overall_outcome:"Good", flap_status:"N/A", graft_take:"N/A",
@@ -264,7 +257,6 @@ function OutcomeModal({ patientId, existing, onClose, onSaved }) {
               <input style={S.input} value={f.complication_notes||""} placeholder="Details..." onChange={e=>setF({...f,complication_notes:e.target.value})} />
             </div>
           </div>
-
           <div style={{ background:"#f8fafc", border:"1px solid #e2e8f0", borderRadius:12, padding:14, marginBottom:16 }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
               <p style={{ margin:0, fontWeight:800, color:"#1e293b", fontSize:14 }}>Vancouver Scar Scale (VSS)</p>
@@ -288,7 +280,6 @@ function OutcomeModal({ patientId, existing, onClose, onSaved }) {
               </div>
             ))}
           </div>
-
           <div style={{ display:"flex", gap:10 }}>
             <button style={{ ...S.btnPrimary, flex:1 }} onClick={save} disabled={saving}>{saving?"Saving...":"Save Outcome"}</button>
             <button style={{ ...S.btnGhost, flex:1 }} onClick={onClose}>Cancel</button>
@@ -299,9 +290,7 @@ function OutcomeModal({ patientId, existing, onClose, onSaved }) {
   );
 }
 
-// ════════════════════════════════════════════════════════════
-// SIDE BY SIDE VIEWER
-// ════════════════════════════════════════════════════════════
+// ── SIDE BY SIDE VIEWER ──────────────────────────────────────
 function SideBySideViewer({ allPhotos, onClose }) {
   const [left, setLeft]   = useState(0);
   const [right, setRight] = useState(Math.min(1, allPhotos.length - 1));
@@ -326,7 +315,7 @@ function SideBySideViewer({ allPhotos, onClose }) {
               value={idx} onChange={e=>set(parseInt(e.target.value))}>
               {allPhotos.map((p,i)=>(
                 <option key={p.id} value={i} style={{ color:"#000" }}>
-                  {p.photo_label || (PHASES[p.phase]?.label)} · {new Date(p.uploaded_at).toLocaleDateString("en-IN")}
+                  {p.photo_label || PHASES[p.phase]?.label} · {new Date(p.uploaded_at).toLocaleDateString("en-IN")}
                 </option>
               ))}
             </select>
@@ -341,11 +330,9 @@ function SideBySideViewer({ allPhotos, onClose }) {
   );
 }
 
-// ════════════════════════════════════════════════════════════
-// PATIENT MODAL
-// ════════════════════════════════════════════════════════════
+// ── PATIENT MODAL ────────────────────────────────────────────
 function PatientModal({ onClose, onSaved, existing }) {
-  const blank = { name:"",uhid:"",age:"",gender:"Male",diagnosis:"",ward:"",bed_number:"",category:"Burns",resident_name:"",consent_obtained:false };
+  const blank = { name:"", uhid:"", age:"", gender:"Male", diagnosis:"", ward:"", bed_number:"", category:"Burns", resident_name:"" };
   const [f, setF] = useState(existing ? { ...existing } : blank);
   const [saving, setSaving] = useState(false);
 
@@ -392,13 +379,9 @@ function PatientModal({ onClose, onSaved, existing }) {
               </select>
             </div>
           </div>
-          <div style={{ marginBottom:12 }}>
+          <div style={{ marginBottom:20 }}>
             <label style={S.label}>Diagnosis / Procedure</label>
             <input style={S.input} value={f.diagnosis||""} placeholder="e.g. Post-burn contracture release" onChange={e=>setF({...f,diagnosis:e.target.value})} />
-          </div>
-          <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:18, background:"#f0fdf4", border:"1px solid #bbf7d0", borderRadius:10, padding:"10px 14px" }}>
-            <input type="checkbox" id="consent" checked={!!f.consent_obtained} onChange={e=>setF({...f,consent_obtained:e.target.checked})} style={{ width:18, height:18, cursor:"pointer" }} />
-            <label htmlFor="consent" style={{ fontSize:13, fontWeight:700, color:"#166534", cursor:"pointer" }}>✅ Photography consent obtained</label>
           </div>
           <div style={{ display:"flex", gap:10 }}>
             <button style={{ ...S.btnPrimary, flex:1 }} onClick={save} disabled={saving}>{saving?"Saving...":existing?"Update":"Save Patient"}</button>
@@ -410,9 +393,7 @@ function PatientModal({ onClose, onSaved, existing }) {
   );
 }
 
-// ════════════════════════════════════════════════════════════
-// CHECKLIST UPLOAD ITEM — one row per photo prompt
-// ════════════════════════════════════════════════════════════
+// ── CHECKLIST UPLOAD ITEM ────────────────────────────────────
 function ChecklistItem({ item, patientId, existingPhotos, onUploaded }) {
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef();
@@ -426,7 +407,6 @@ function ChecklistItem({ item, patientId, existingPhotos, onUploaded }) {
       try {
         const compressed = await compressImage(file);
         const ext = compressed.type === "image/jpeg" ? "jpg" : "png";
-        // filename = exact label, no pre-op/post-op prefix
         const path = `${patientId}/${item.phase}/${safeName(item.label)}_${Date.now()}.${ext}`;
         const { error: e1 } = await supabase.storage.from("patient-photos")
           .upload(path, compressed, { contentType: compressed.type });
@@ -446,7 +426,7 @@ function ChecklistItem({ item, patientId, existingPhotos, onUploaded }) {
 
   const deletePhoto = async (p, e) => {
     e.stopPropagation();
-    if (!window.confirm(`Delete "${p.photo_label || p.file_name}"?`)) return;
+    if (!window.confirm(`Delete this photo?`)) return;
     await supabase.storage.from("patient-photos").remove([p.storage_path]);
     await supabase.from("patient_photos").delete().eq("id", p.id);
     onUploaded();
@@ -456,7 +436,6 @@ function ChecklistItem({ item, patientId, existingPhotos, onUploaded }) {
     <div style={{ background:"#fff", borderRadius:12, padding:14, marginBottom:10, boxShadow:"0 1px 4px rgba(0,0,0,0.06)", border:`1px solid ${uploaded.length > 0 ? "#bbf7d0" : "#e2e8f0"}` }}>
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:10, flexWrap:"wrap" }}>
         <div style={{ display:"flex", alignItems:"center", gap:10, flex:1 }}>
-          {/* Status dot */}
           <div style={{ width:12, height:12, borderRadius:"50%", flexShrink:0, background: uploaded.length > 0 ? "#22c55e" : "#e2e8f0" }} />
           <div>
             <p style={{ margin:0, fontWeight:700, color:"#1e293b", fontSize:14 }}>{item.label}</p>
@@ -478,8 +457,6 @@ function ChecklistItem({ item, patientId, existingPhotos, onUploaded }) {
           </button>
         </div>
       </div>
-
-      {/* Thumbnails of uploaded photos for this label */}
       {uploaded.length > 0 && (
         <div style={{ display:"flex", gap:8, marginTop:10, flexWrap:"wrap" }}>
           {uploaded.map(p => (
@@ -494,9 +471,7 @@ function ChecklistItem({ item, patientId, existingPhotos, onUploaded }) {
   );
 }
 
-// ════════════════════════════════════════════════════════════
-// PATIENT DETAIL
-// ════════════════════════════════════════════════════════════
+// ── PATIENT DETAIL ───────────────────────────────────────────
 function PatientDetail({ patient, onBack, onDeleted }) {
   const [allPhotos, setAllPhotos]     = useState([]);
   const [outcome, setOutcome]         = useState(null);
@@ -508,22 +483,21 @@ function PatientDetail({ patient, onBack, onDeleted }) {
   const [lightbox, setLightbox]       = useState(null);
   const [activePhaseTab, setActivePhaseTab] = useState("all");
 
-  useEffect(() => { fetchAll(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
   const fetchAll = async () => {
     const { data } = await supabase.from("patient_photos").select("*")
       .eq("patient_id", current.id).order("uploaded_at");
     if (data) {
-      const withUrls = data.map(row => {
-        const { data: u } = supabase.storage.from("patient-photos").getPublicUrl(row.storage_path);
-        return { ...row, url: u.publicUrl };
-      });
-      setAllPhotos(withUrls);
+      setAllPhotos(data.map(row => {
+        const { data:u } = supabase.storage.from("patient-photos").getPublicUrl(row.storage_path);
+        return { ...row, url:u.publicUrl };
+      }));
     }
-    const { data: od } = await supabase.from("patient_outcomes").select("*")
+    const { data:od } = await supabase.from("patient_outcomes").select("*")
       .eq("patient_id", current.id).order("created_at", { ascending:false }).limit(1);
     if (od?.[0]) setOutcome(od[0]);
   };
+
+  useEffect(() => { fetchAll(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleExport = async () => {
     const grouped = { preop:[], intraop:[], postop:[] };
@@ -539,7 +513,11 @@ function PatientDetail({ patient, onBack, onDeleted }) {
   };
 
   const checklist = PHOTO_CHECKLIST[current.category] || GENERIC_CHECKLIST;
-  const phaseGroups = { preop: checklist.filter(i=>i.phase==="preop"), intraop: checklist.filter(i=>i.phase==="intraop"), postop: checklist.filter(i=>i.phase==="postop") };
+  const phaseGroups = {
+    preop:   checklist.filter(i=>i.phase==="preop"),
+    intraop: checklist.filter(i=>i.phase==="intraop"),
+    postop:  checklist.filter(i=>i.phase==="postop"),
+  };
   const completedCount = checklist.filter(item => allPhotos.some(p => p.photo_label === item.label)).length;
   const cc = catColors[current.category] || "#94a3b8";
   const outcomeColor = outcome ? ({Excellent:"#059669",Good:"#3b82f6",Fair:"#d97706",Poor:"#ef4444",Complication:"#7c3aed"}[outcome.overall_outcome]||"#94a3b8") : null;
@@ -562,11 +540,10 @@ function PatientDetail({ patient, onBack, onDeleted }) {
 
       {exportStatus && (
         <div style={{ position:"fixed", bottom:24, left:"50%", transform:"translateX(-50%)", background:exportStatus==="done"?"#059669":"#1e293b", color:"#fff", padding:"12px 28px", borderRadius:12, fontWeight:700, zIndex:2000, fontSize:14, whiteSpace:"nowrap", boxShadow:"0 8px 24px rgba(0,0,0,0.3)" }}>
-          {exportStatus==="picking"?"📁 Select your SurgicalPhotoVault folder...":exportStatus==="done"?"✅ Files saved!": `⏳ ${exportStatus}`}
+          {exportStatus==="picking"?"📁 Select folder...":exportStatus==="done"?"✅ Files saved!":`⏳ ${exportStatus}`}
         </div>
       )}
 
-      {/* Hero */}
       <div style={{ background:"linear-gradient(135deg,#1e293b,#334155)", padding:"20px 20px 80px" }}>
         <div style={{ maxWidth:760, margin:"0 auto" }}>
           <button onClick={onBack} style={{ background:"rgba(255,255,255,0.1)", border:"1px solid rgba(255,255,255,0.2)", color:"#fff", borderRadius:10, padding:"7px 14px", cursor:"pointer", fontWeight:700, marginBottom:14, fontSize:13 }}>← Back</button>
@@ -575,14 +552,13 @@ function PatientDetail({ patient, onBack, onDeleted }) {
               <div style={{ display:"flex", alignItems:"center", gap:10, flexWrap:"wrap" }}>
                 <h1 style={{ margin:0, color:"#fff", fontSize:24, fontWeight:900 }}>{current.name}</h1>
                 <span style={{ background:cc, color:"#fff", padding:"3px 12px", borderRadius:99, fontSize:12, fontWeight:800 }}>{current.category}</span>
-                {current.consent_obtained && <span style={{ background:"#059669", color:"#fff", padding:"3px 10px", borderRadius:99, fontSize:11, fontWeight:700 }}>✅ Consent</span>}
               </div>
               <p style={{ color:"#94a3b8", margin:"6px 0 2px", fontSize:13 }}>
                 UHID: <b style={{ color:"#e2e8f0" }}>{current.uhid}</b> · Bed: <b style={{ color:"#e2e8f0" }}>{current.bed_number||"—"}</b> · Ward: <b style={{ color:"#e2e8f0" }}>{current.ward||"—"}</b>
               </p>
               <p style={{ color:"#94a3b8", margin:0, fontSize:13 }}>{current.diagnosis}{current.resident_name&&` · 👨‍⚕️ ${current.resident_name}`}</p>
             </div>
-            <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
+            <div style={{ display:"flex", gap:8 }}>
               <button style={{ background:"rgba(255,255,255,0.1)", border:"1px solid rgba(255,255,255,0.2)", color:"#fff", borderRadius:10, padding:"8px 14px", cursor:"pointer", fontWeight:700, fontSize:13 }} onClick={()=>setShowEdit(true)}>✏️</button>
               <button style={{ background:"rgba(220,38,38,0.2)", border:"1px solid #fca5a5", color:"#fca5a5", borderRadius:10, padding:"8px 14px", cursor:"pointer", fontWeight:700, fontSize:13 }} onClick={deletePatient}>🗑</button>
             </div>
@@ -591,13 +567,12 @@ function PatientDetail({ patient, onBack, onDeleted }) {
       </div>
 
       <div style={{ maxWidth:760, margin:"-50px auto 0", padding:"0 16px" }}>
-        {/* Stats */}
         <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:8, marginBottom:14 }}>
           {[
-            {l:"Total",    v:allPhotos.length,                                    c:"#6366f1"},
-            {l:"Pre-Op",   v:allPhotos.filter(p=>p.phase==="preop").length,       c:"#3b82f6"},
-            {l:"Intra-Op", v:allPhotos.filter(p=>p.phase==="intraop").length,     c:"#d97706"},
-            {l:"Post-Op",  v:allPhotos.filter(p=>p.phase==="postop").length,      c:"#059669"},
+            {l:"Total",    v:allPhotos.length,                                c:"#6366f1"},
+            {l:"Pre-Op",   v:allPhotos.filter(p=>p.phase==="preop").length,   c:"#3b82f6"},
+            {l:"Intra-Op", v:allPhotos.filter(p=>p.phase==="intraop").length, c:"#d97706"},
+            {l:"Post-Op",  v:allPhotos.filter(p=>p.phase==="postop").length,  c:"#059669"},
           ].map(({l,v,c})=>(
             <div key={l} style={{ background:"#fff", borderRadius:14, padding:"12px 8px", textAlign:"center", boxShadow:"0 2px 8px rgba(0,0,0,0.08)", borderTop:`3px solid ${c}` }}>
               <p style={{ margin:0, fontSize:22, fontWeight:900, color:c }}>{v}</p>
@@ -606,18 +581,16 @@ function PatientDetail({ patient, onBack, onDeleted }) {
           ))}
         </div>
 
-        {/* Checklist Progress */}
         <div style={{ background:"#fff", borderRadius:14, padding:14, marginBottom:14, boxShadow:"0 2px 8px rgba(0,0,0,0.06)" }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
             <p style={{ margin:0, fontWeight:800, color:"#1e293b", fontSize:14 }}>📋 Photo Checklist</p>
-            <span style={{ fontWeight:800, color: completedCount===checklist.length?"#059669":"#6366f1", fontSize:14 }}>{completedCount}/{checklist.length} complete</span>
+            <span style={{ fontWeight:800, color:completedCount===checklist.length?"#059669":"#6366f1", fontSize:14 }}>{completedCount}/{checklist.length}</span>
           </div>
           <div style={{ background:"#f1f5f9", borderRadius:99, height:8, overflow:"hidden" }}>
-            <div style={{ background: completedCount===checklist.length?"#22c55e":"#6366f1", height:"100%", width:`${(completedCount/checklist.length)*100}%`, borderRadius:99, transition:"width 0.4s" }} />
+            <div style={{ background:completedCount===checklist.length?"#22c55e":"#6366f1", height:"100%", width:`${(completedCount/checklist.length)*100}%`, borderRadius:99, transition:"width 0.4s" }} />
           </div>
         </div>
 
-        {/* Action Row */}
         <div style={{ display:"flex", gap:8, marginBottom:14, flexWrap:"wrap" }}>
           <button style={{ ...S.btnPrimary, flex:1, padding:"11px", fontSize:13 }} onClick={()=>setShowOutcome(true)}>
             📊 {outcome?"Update Outcome":"Add Outcome Score"}
@@ -630,7 +603,6 @@ function PatientDetail({ patient, onBack, onDeleted }) {
           </button>
         </div>
 
-        {/* Outcome Summary */}
         {outcome && (
           <div style={{ background:"#fff", borderRadius:14, padding:14, marginBottom:14, boxShadow:"0 2px 8px rgba(0,0,0,0.06)", borderLeft:`4px solid ${outcomeColor}` }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:8 }}>
@@ -645,30 +617,23 @@ function PatientDetail({ patient, onBack, onDeleted }) {
           </div>
         )}
 
-        {/* Phase Tabs for Checklist */}
         <div style={{ display:"flex", gap:8, marginBottom:14, flexWrap:"wrap" }}>
-          {[["all","All Photos"],["preop","Pre-Op"],["intraop","Intra-Op"],["postop","Post-Op"]].map(([key,label])=>(
+          {[["all","All"],["preop","Pre-Op"],["intraop","Intra-Op"],["postop","Post-Op"]].map(([key,label])=>(
             <button key={key} onClick={()=>setActivePhaseTab(key)} style={{
-              padding:"8px 18px", border:`2px solid ${activePhaseTab===key ? (key==="all"?"#6366f1":PHASES[key]?.color||"#6366f1") : "#e2e8f0"}`,
+              padding:"8px 16px", border:`2px solid ${activePhaseTab===key?(key==="all"?"#6366f1":PHASES[key]?.color||"#6366f1"):"#e2e8f0"}`,
               borderRadius:99, cursor:"pointer", fontWeight:700, fontSize:13,
-              background: activePhaseTab===key ? (key==="all"?"#eef2ff":PHASES[key]?.bg||"#eef2ff") : "#fff",
-              color: activePhaseTab===key ? (key==="all"?"#6366f1":PHASES[key]?.color||"#6366f1") : "#94a3b8",
-            }}>{label} ({key==="all"?checklist.length:(phaseGroups[key]?.length||0)})</button>
+              background:activePhaseTab===key?(key==="all"?"#eef2ff":PHASES[key]?.bg||"#eef2ff"):"#fff",
+              color:activePhaseTab===key?(key==="all"?"#6366f1":PHASES[key]?.color||"#6366f1"):"#94a3b8",
+            }}>
+              {label} ({key==="all"?checklist.length:(phaseGroups[key]?.length||0)})
+            </button>
           ))}
         </div>
 
-        {/* Checklist Items */}
         {(activePhaseTab==="all" ? checklist : phaseGroups[activePhaseTab]||[]).map((item,i) => (
-          <ChecklistItem
-            key={i}
-            item={item}
-            patientId={current.id}
-            existingPhotos={allPhotos}
-            onUploaded={fetchAll}
-          />
+          <ChecklistItem key={i} item={item} patientId={current.id} existingPhotos={allPhotos} onUploaded={fetchAll} />
         ))}
 
-        {/* All Photos Gallery (compact) */}
         {allPhotos.length > 0 && (
           <div style={{ background:"#fff", borderRadius:14, padding:16, boxShadow:"0 2px 8px rgba(0,0,0,0.06)", marginTop:14, marginBottom:14 }}>
             <p style={{ margin:"0 0 12px", fontWeight:800, color:"#1e293b", fontSize:14 }}>🖼 All Uploaded Photos</p>
@@ -678,7 +643,7 @@ function PatientDetail({ patient, onBack, onDeleted }) {
                   style={{ position:"relative", borderRadius:10, overflow:"hidden", cursor:"pointer", boxShadow:"0 1px 4px rgba(0,0,0,0.1)" }}>
                   <img src={p.url} alt="" style={{ width:"100%", aspectRatio:"1", objectFit:"cover", display:"block" }} />
                   <div style={{ position:"absolute", bottom:0, left:0, right:0, background:"rgba(0,0,0,0.55)", padding:"3px 5px" }}>
-                    <p style={{ margin:0, fontSize:9, color:"#fff", lineHeight:1.3 }}>{p.photo_label || PHASES[p.phase]?.label}</p>
+                    <p style={{ margin:0, fontSize:9, color:"#fff", lineHeight:1.3 }}>{p.photo_label||PHASES[p.phase]?.label}</p>
                   </div>
                 </div>
               ))}
@@ -691,9 +656,7 @@ function PatientDetail({ patient, onBack, onDeleted }) {
   );
 }
 
-// ════════════════════════════════════════════════════════════
-// MAIN APP
-// ════════════════════════════════════════════════════════════
+// ── MAIN APP ─────────────────────────────────────────────────
 export default function App() {
   const [patients, setPatients]         = useState([]);
   const [selected, setSelected]         = useState(null);
@@ -703,12 +666,12 @@ export default function App() {
   const [filterCat, setFilterCat]       = useState("All");
   const [exportStatus, setExportStatus] = useState(null);
 
-  useEffect(() => { fetchPatients(); }, []);
-
   const fetchPatients = async () => {
     const { data } = await supabase.from("patients").select("*").order("created_at", { ascending:false });
     if (data) setPatients(data);
   };
+
+  useEffect(() => { fetchPatients(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleExportAll = async () => {
     if (!filtered.length) return;
@@ -742,7 +705,7 @@ export default function App() {
 
       {exportStatus && (
         <div style={{ position:"fixed", bottom:24, left:"50%", transform:"translateX(-50%)", background:exportStatus==="done"?"#059669":"#1e293b", color:"#fff", padding:"12px 28px", borderRadius:12, fontWeight:700, zIndex:2000, fontSize:14, whiteSpace:"nowrap", boxShadow:"0 8px 24px rgba(0,0,0,0.3)" }}>
-          {exportStatus==="picking"?"📁 Choose folder...":exportStatus==="done"?"✅ Export complete!":exportStatus==="loading"?"🔄 Loading...": `⏳ ${exportStatus}`}
+          {exportStatus==="picking"?"📁 Choose folder...":exportStatus==="done"?"✅ Export complete!":exportStatus==="loading"?"🔄 Loading...":`⏳ ${exportStatus}`}
         </div>
       )}
 
@@ -778,11 +741,11 @@ export default function App() {
               <p style={{ fontSize:36, margin:0 }}>🏥</p>
               <p style={{ fontWeight:700, color:"#64748b" }}>No patients found</p>
             </div>
-          : filtered.map(p=>{
+          : filtered.map(p => {
               const cc = catColors[p.category]||"#94a3b8";
               return (
                 <div key={p.id} onClick={()=>setSelected(p)}
-                  style={{ background:"#fff", borderRadius:14, padding:14, marginBottom:10, cursor:"pointer", boxShadow:"0 2px 8px rgba(0,0,0,0.06)", borderLeft:`4px solid ${cc}` }}
+                  style={{ background:"#fff", borderRadius:14, padding:14, marginBottom:10, cursor:"pointer", boxShadow:"0 2px 8px rgba(0,0,0,0.06)", borderLeft:`4px solid ${cc}`, transition:"all 0.15s" }}
                   onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-1px)";e.currentTarget.style.boxShadow="0 6px 16px rgba(0,0,0,0.1)";}}
                   onMouseLeave={e=>{e.currentTarget.style.transform="none";e.currentTarget.style.boxShadow="0 2px 8px rgba(0,0,0,0.06)";}}
                 >
@@ -791,7 +754,6 @@ export default function App() {
                       <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap", marginBottom:3 }}>
                         <span style={{ fontWeight:800, fontSize:15, color:"#1e293b" }}>{p.name}</span>
                         <span style={{ background:cc, color:"#fff", padding:"2px 10px", borderRadius:99, fontSize:11, fontWeight:800 }}>{p.category}</span>
-                        {!p.consent_obtained && <span style={{ background:"#fee2e2", color:"#dc2626", padding:"2px 8px", borderRadius:99, fontSize:10, fontWeight:700 }}>⚠️ No Consent</span>}
                       </div>
                       <p style={{ margin:"2px 0", color:"#64748b", fontSize:12 }}>UHID: {p.uhid} · Bed: {p.bed_number||"—"} · Ward: {p.ward||"—"}</p>
                       {p.resident_name && <p style={{ margin:"1px 0 0", color:"#94a3b8", fontSize:12 }}>👨‍⚕️ {p.resident_name}</p>}
