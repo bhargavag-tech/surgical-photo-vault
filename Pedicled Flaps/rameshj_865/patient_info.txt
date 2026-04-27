@@ -1,0 +1,11 @@
+PATIENT DETAILS
+================
+Name       : rameshj
+UHID       : 865
+Age        : 
+Gender     : Male
+Category   : Pedicled Flaps
+Ward       : 
+Bed Number : 
+Diagnosis  : 
+Last Export: 27/4/2026, 3:58:37 pm

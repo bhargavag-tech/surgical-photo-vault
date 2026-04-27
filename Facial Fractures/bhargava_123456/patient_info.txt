@@ -1,0 +1,11 @@
+PATIENT DETAILS
+================
+Name       : bhargava
+UHID       : 123456
+Age        : 25
+Gender     : Male
+Category   : Facial Fractures
+Ward       : 25
+Bed Number : 25
+Diagnosis  : sdihewhd
+Last Export: 27/4/2026, 3:58:37 pm
