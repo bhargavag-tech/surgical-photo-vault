@@ -86,8 +86,8 @@ async function exportToFolder(patientsToExport, setStatus) {
       for (const photo of list) {
         try {
           const blob = await fetch(photo.url).then(r=>r.blob());
-          const fname = photo.caption
-            ? `${safeName(photo.caption)}_${photo.id.slice(0,6)}.jpg`
+          const fname = photo.photo_label
+            ? `${safeName(photo.photo_label)}_${photo.id.slice(0,6)}.jpg`
             : `${phLabel}_${photo.id.slice(0,8)}.jpg`;
           await writeFileToDir(rootHandle,[catFolder,patFolder,phLabel],fname,blob);
           done++; setStatus(`Exporting ${done}/${total} photos...`);
@@ -212,14 +212,14 @@ function SideBySideViewer({ allPhotos, onClose }) {
               value={idx} onChange={e=>set(parseInt(e.target.value))}>
               {allPhotos.map((p,i)=>(
                 <option key={p.id} value={i} style={{ color:"#000" }}>
-                  {PHASES[p.phase]?.label}{p.caption ? ` · ${p.caption}` : ""} · {new Date(p.uploaded_at).toLocaleDateString("en-IN")}
+                  {PHASES[p.phase]?.label}{p.photo_label ? ` · ${p.photo_label}` : ""} · {new Date(p.uploaded_at).toLocaleDateString("en-IN")}
                 </option>
               ))}
             </select>
             <img src={allPhotos[idx]?.url} alt=""
               style={{ width:"100%", borderRadius:12, maxHeight:"55vh", objectFit:"contain", background:"#111" }} />
             <p style={{ margin:"6px 0 0", color:"#94a3b8", fontSize:12, textAlign:"center" }}>
-              {PHASES[allPhotos[idx]?.phase]?.label}{allPhotos[idx]?.caption ? ` · ${allPhotos[idx].caption}` : ""}
+              {PHASES[allPhotos[idx]?.phase]?.label}{allPhotos[idx]?.photo_label ? ` · ${allPhotos[idx].photo_label}` : ""}
               {" · "}{new Date(allPhotos[idx]?.uploaded_at).toLocaleDateString("en-IN")}
             </p>
           </div>
@@ -356,7 +356,7 @@ function PhaseUploadPanel({ phase, patientId, photos, onUploaded }) {
           phase,
           storage_path: path,
           file_name:    file.name,
-          caption:      caption || null,
+          photo_label:  caption || null,
         }]);
       } catch (e) { alert("Upload error: " + e.message); }
     }
@@ -473,14 +473,14 @@ function PhaseUploadPanel({ phase, patientId, photos, onUploaded }) {
             {photos.map(p=>(
               <div key={p.id} style={{ position:"relative", borderRadius:10, overflow:"hidden",
                 boxShadow:"0 1px 4px rgba(0,0,0,0.1)", background:"#f1f5f9" }}>
-                <img src={p.url} alt={p.caption||phase}
+                <img src={p.url} alt={p.photo_label||phase}
                   style={{ width:"100%", aspectRatio:"1", objectFit:"cover", display:"block" }} />
-                {p.caption && (
+                {p.photo_label && (
                   <div style={{ position:"absolute", bottom:0, left:0, right:0,
                     background:"rgba(0,0,0,0.6)", padding:"3px 6px" }}>
                     <p style={{ margin:0, fontSize:9, color:"#fff", lineHeight:1.3,
                       whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
-                      {p.caption}
+                      {p.photo_label}
                     </p>
                   </div>
                 )}
@@ -579,8 +579,8 @@ function PatientDetail({ patient, onBack, onDeleted }) {
           <div style={{ textAlign:"center", padding:"0 16px" }}>
             <img src={lightbox.url} alt=""
               style={{ maxWidth:"95vw", maxHeight:"80vh", borderRadius:12, objectFit:"contain" }} />
-            {lightbox.caption && (
-              <p style={{ color:"#e2e8f0", fontWeight:700, marginTop:10, fontSize:14 }}>{lightbox.caption}</p>
+            {lightbox.photo_label && (
+              <p style={{ color:"#e2e8f0", fontWeight:700, marginTop:10, fontSize:14 }}>{lightbox.photo_label}</p>
             )}
           </div>
           <button onClick={()=>setLightbox(null)}
@@ -747,7 +747,7 @@ function PatientDetail({ patient, onBack, onDeleted }) {
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(80px,1fr))", gap:8 }}>
               {allPhotos.map(p=>(
                 <div key={p.id}
-                  onClick={()=>setLightbox({ url:p.url, caption:p.caption||"" })}
+                  onClick={()=>setLightbox({ url:p.url, photo_label:p.photo_label||"" })}
                   style={{ position:"relative", borderRadius:10, overflow:"hidden",
                     cursor:"pointer", boxShadow:"0 1px 4px rgba(0,0,0,0.1)" }}>
                   <img src={p.url} alt=""
@@ -755,7 +755,7 @@ function PatientDetail({ patient, onBack, onDeleted }) {
                   <div style={{ position:"absolute", bottom:0, left:0, right:0,
                     background:"rgba(0,0,0,0.55)", padding:"2px 5px" }}>
                     <p style={{ margin:0, fontSize:9, color:"#fff", lineHeight:1.3 }}>
-                      {PHASES[p.phase]?.label}{p.caption ? ` · ${p.caption}` : ""}
+                      {PHASES[p.phase]?.label}{p.photo_label ? ` · ${p.photo_label}` : ""}
                     </p>
                   </div>
                 </div>
