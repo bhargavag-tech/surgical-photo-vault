@@ -340,9 +340,10 @@ function PatientModal({ onClose, onSaved, existing }) {
   if (!f.name.trim() || !f.uhid.trim()) return alert("Name and UHID required");
   setSaving(true);
 
-  // Sanitize — convert empty strings to null for integer fields
+  // Sanitize payload
+  const { id, ...rest } = f; // strip id
   const payload = {
-    ...f,
+    ...rest,
     age: f.age === "" || f.age === null ? null : parseInt(f.age, 10),
   };
 
