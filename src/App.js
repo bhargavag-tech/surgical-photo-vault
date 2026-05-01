@@ -337,18 +337,29 @@ function PatientModal({ onClose, onSaved, existing }) {
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
-    if (!f.name.trim()||!f.uhid.trim()) return alert("Name and UHID required");
-    setSaving(true);
-    let data, error;
-    if (existing) {
-      ({data,error} = await supabase.from("patients").update(f).eq("id",existing.id).select().single());
-    } else {
-      ({data,error} = await supabase.from("patients").insert([f]).select().single());
-    }
-    setSaving(false);
-    if (error) return alert(error.message);
-    onSaved(data); onClose();
-  };
+  if (!f.name.trim() || !f.uhid.trim()) return alert("Name and UHID required");
+  setSaving(true);
+
+  let data, error;
+
+  if (existing) {
+    // Update still uses table API — only INSERT is broken
+    ({ data, error } = await supabase
+      .from("patients")
+      .update(f)
+      .eq("id", existing.id)
+      .select()
+      .single());
+  } else {
+    // Use RPC to bypass schema cache bug
+    ({ data, error } = await supabase
+      .rpc('insert_patient', { payload: f }));
+  }
+
+  setSaving(false);
+  if (error) return alert(error.message);
+  onSaved(data); onClose();
+};
 
   return (
     <div style={S.overlay}>
