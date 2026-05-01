@@ -2,8 +2,8 @@ import React, { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
 
 const supabase = createClient(
-  process.env.https://odeksfrfjptbjlzzeohk.supabase.co,
-  process.env.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kZWtzZnJmanB0Ympsenplb2hrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQyMDIwMDQsImV4cCI6MjA4OTc3ODAwNH0.ykC9pbZyq6ceV0nyBZM0AMHTszIXVopTDsQjrorZ278
+  process.env.REACT_APP_SUPABASE_URL,
+  process.env.REACT_APP_SUPABASE_ANON_KEY
 );
 
 const CATEGORIES = [
