@@ -866,6 +866,15 @@ export default function App() {
                 🔬 Research
               </button>
               <button
+                style={{ background:"#059669", color:"#fff", border:"none",
+                  borderRadius:10, padding:"9px 14px", cursor:"pointer", fontWeight:700, fontSize:13,
+                  opacity: patients.length===0 ? 0.4 : 1 }}
+                onClick={handleExportAll}
+                disabled={patients.length===0}
+                title="Export all visible patients to folder">
+                💾 Export All
+              </button>
+              <button
                 style={{ background:"#3b82f6", color:"#fff", border:"none",
                   borderRadius:10, padding:"9px 16px", cursor:"pointer", fontWeight:800, fontSize:14 }}
                 onClick={()=>setShowAdd(true)}>
@@ -927,14 +936,7 @@ export default function App() {
                 {filtered.length} patient{filtered.length!==1?"s":""}
                 {filterCat!=="All" && ` · ${filterCat}`}
               </p>
-              {filtered.length>1 && (
-                <button
-                  style={{ background:"#059669", color:"#fff", border:"none",
-                    borderRadius:8, padding:"6px 14px", cursor:"pointer", fontWeight:700, fontSize:12 }}
-                  onClick={handleExportAll}>
-                  💾 Export All
-                </button>
-              )}
+
             </div>
 
             {filtered.map(pat=>{
