@@ -340,20 +340,24 @@ function PatientModal({ onClose, onSaved, existing }) {
   if (!f.name.trim() || !f.uhid.trim()) return alert("Name and UHID required");
   setSaving(true);
 
+  // Sanitize — convert empty strings to null for integer fields
+  const payload = {
+    ...f,
+    age: f.age === "" || f.age === null ? null : parseInt(f.age, 10),
+  };
+
   let data, error;
 
   if (existing) {
-    // Update still uses table API — only INSERT is broken
     ({ data, error } = await supabase
       .from("patients")
-      .update(f)
+      .update(payload)
       .eq("id", existing.id)
       .select()
       .single());
   } else {
-    // Use RPC to bypass schema cache bug
     ({ data, error } = await supabase
-      .rpc('insert_patient', { payload: f }));
+      .rpc('insert_patient', { payload: payload }));
   }
 
   setSaving(false);
