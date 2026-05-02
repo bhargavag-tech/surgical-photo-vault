@@ -76,6 +76,7 @@ async function exportToFolder(patientsToExport, setStatus) {
       `Name: ${pat.name}`,`UHID: ${pat.uhid}`,`Age: ${pat.age}`,
       `Gender: ${pat.gender}`,`Category: ${pat.category}`,
       `Ward: ${pat.ward}`,`Bed: ${pat.bed_number}`,
+      `Phone: ${pat.phone||""}`,
       `Diagnosis: ${pat.diagnosis}`,`Resident: ${pat.resident_name||""}`,
       `Exported: ${new Date().toLocaleString("en-IN")}`,
     ].join("\n");
@@ -96,6 +97,340 @@ async function exportToFolder(patientsToExport, setStatus) {
     }
   }
   setStatus("done"); setTimeout(()=>setStatus(null),3000);
+}
+
+// ── LOGBOOK EXPORT ────────────────────────────────────────────
+function generateLogbookHTML(residentName, patients, outcomes) {
+  const catCount = {};
+  patients.forEach(p => { catCount[p.category] = (catCount[p.category]||0)+1; });
+
+  const rows = patients.map((p, i) => {
+    const oc = outcomes[p.id];
+    return `
+    <tr>
+      <td>${i+1}</td>
+      <td>${p.name || ""}</td>
+      <td>${p.uhid || ""}</td>
+      <td>${p.age || ""}${p.gender ? " / "+p.gender[0] : ""}</td>
+      <td>${p.diagnosis || ""}</td>
+      <td><span class="cat-badge" style="background:${catColors[p.category]||"#94a3b8"}">${p.category||""}</span></td>
+      <td>${p.ward||""}${p.bed_number?" · Bed "+p.bed_number:""}</td>
+      <td>${oc ? `<span class="oc-badge oc-${(oc.overall_outcome||"").toLowerCase()}">${oc.overall_outcome}</span>` : "<span style='color:#94a3b8'>—</span>"}</td>
+      <td>${oc?.vss_total != null && oc.vss_total > 0 ? oc.vss_total+"/13" : "—"}</td>
+      <td>${oc?.complication && oc.complication!=="None" ? `<span style="color:#dc2626;font-weight:700">${oc.complication}</span>` : "None"}</td>
+    </tr>`;
+  }).join("");
+
+  const summaryRows = Object.entries(catCount).sort((a,b)=>b[1]-a[1]).map(([cat,n])=>
+    `<tr><td>${cat}</td><td><b>${n}</b></td><td>${((n/patients.length)*100).toFixed(1)}%</td></tr>`
+  ).join("");
+
+  const totalWithOutcome = Object.values(outcomes).length;
+  const goodOutcomes = Object.values(outcomes).filter(o=>["Excellent","Good"].includes(o.overall_outcome)).length;
+  const complications = Object.values(outcomes).filter(o=>o.complication && o.complication!=="None").length;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surgical Logbook — ${residentName}</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',Arial,sans-serif; background:#f8fafc; color:#1e293b; font-size:13px; }
+  .page { max-width:1100px; margin:0 auto; padding:32px 24px; }
+
+  /* Header */
+  .header { background:linear-gradient(135deg,#0f172a,#1e3a8a); border-radius:16px;
+    padding:28px 32px; margin-bottom:24px; color:#fff; display:flex;
+    justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; }
+  .header h1 { font-size:24px; font-weight:900; margin-bottom:4px; }
+  .header p  { color:#93c5fd; font-size:13px; }
+  .header-meta { text-align:right; }
+  .header-meta p { color:#cbd5e1; font-size:12px; margin-top:4px; }
+  .header-meta .dept { color:#fff; font-weight:800; font-size:14px; }
+
+  /* KPI cards */
+  .kpi-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+    gap:12px; margin-bottom:24px; }
+  .kpi { background:#fff; border-radius:12px; padding:16px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.06); text-align:center; border-top:3px solid var(--c); }
+  .kpi .num { font-size:28px; font-weight:900; color:var(--c); }
+  .kpi .lbl { font-size:11px; color:#94a3b8; font-weight:700; margin-top:4px; text-transform:uppercase; letter-spacing:0.05em; }
+
+  /* Summary table */
+  .section-title { font-size:15px; font-weight:900; color:#1e293b; margin-bottom:12px;
+    padding-bottom:8px; border-bottom:2px solid #e2e8f0; }
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px; }
+  table { width:100%; border-collapse:collapse; background:#fff;
+    border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+  th { background:#f1f5f9; color:#475569; font-size:11px; font-weight:800;
+    text-transform:uppercase; letter-spacing:0.05em; padding:10px 12px; text-align:left; }
+  td { padding:9px 12px; border-bottom:1px solid #f1f5f9; vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:#f8fafc; }
+
+  /* Main logbook table */
+  .logbook-wrap { overflow-x:auto; margin-bottom:24px; }
+  .logbook-wrap table { min-width:900px; }
+  .logbook-wrap td:first-child { color:#94a3b8; font-weight:700; width:36px; }
+
+  /* Badges */
+  .cat-badge { display:inline-block; padding:2px 10px; border-radius:99px;
+    color:#fff; font-size:11px; font-weight:800; white-space:nowrap; }
+  .oc-badge { display:inline-block; padding:2px 10px; border-radius:99px;
+    font-size:11px; font-weight:800; color:#fff; }
+  .oc-excellent { background:#059669; }
+  .oc-good      { background:#3b82f6; }
+  .oc-fair      { background:#d97706; }
+  .oc-poor      { background:#ef4444; }
+  .oc-complication { background:#7c3aed; }
+
+  /* Print */
+  @media print {
+    body { background:#fff; }
+    .page { padding:16px; }
+    .no-print { display:none !important; }
+    .header { border-radius:0; }
+    table { box-shadow:none; }
+    tr { page-break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div>
+      <h1>📋 Surgical Logbook</h1>
+      <p>Department of Plastic &amp; Reconstructive Surgery</p>
+      <p style="margin-top:8px;font-size:15px;font-weight:800;color:#fff">Dr. ${residentName}</p>
+    </div>
+    <div class="header-meta">
+      <p class="dept">MCh Plastic Surgery</p>
+      <p>Generated: ${new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}</p>
+      <p>Total Cases: <b style="color:#fff">${patients.length}</b></p>
+    </div>
+  </div>
+
+  <!-- KPI row -->
+  <div class="kpi-grid">
+    <div class="kpi" style="--c:#6366f1">
+      <div class="num">${patients.length}</div>
+      <div class="lbl">Total Cases</div>
+    </div>
+    <div class="kpi" style="--c:#3b82f6">
+      <div class="num">${Object.keys(catCount).length}</div>
+      <div class="lbl">Categories</div>
+    </div>
+    <div class="kpi" style="--c:#059669">
+      <div class="num">${totalWithOutcome > 0 ? Math.round((goodOutcomes/totalWithOutcome)*100)+"%" : "—"}</div>
+      <div class="lbl">Good / Excellent</div>
+    </div>
+    <div class="kpi" style="--c:#ef4444">
+      <div class="num">${complications}</div>
+      <div class="lbl">Complications</div>
+    </div>
+    <div class="kpi" style="--c:#d97706">
+      <div class="num">${totalWithOutcome}</div>
+      <div class="lbl">Outcomes Recorded</div>
+    </div>
+  </div>
+
+  <!-- Category breakdown -->
+  <div class="two-col">
+    <div>
+      <p class="section-title">📊 Case Distribution by Category</p>
+      <table>
+        <thead><tr><th>Category</th><th>Cases</th><th>%</th></tr></thead>
+        <tbody>${summaryRows}</tbody>
+      </table>
+    </div>
+    <div>
+      <p class="section-title">📈 Outcome Summary</p>
+      <table>
+        <thead><tr><th>Outcome</th><th>Count</th></tr></thead>
+        <tbody>
+          ${["Excellent","Good","Fair","Poor","Complication"].map(o => {
+            const n = Object.values(outcomes).filter(x=>x.overall_outcome===o).length;
+            return n>0 ? `<tr><td>${o}</td><td><b>${n}</b></td></tr>` : "";
+          }).join("")}
+          ${totalWithOutcome===0 ? "<tr><td colspan='2' style='color:#94a3b8;text-align:center'>No outcomes recorded yet</td></tr>" : ""}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Main logbook table -->
+  <p class="section-title">📝 Case Log</p>
+  <div class="logbook-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Patient Name</th>
+          <th>UHID</th>
+          <th>Age/Sex</th>
+          <th>Diagnosis / Procedure</th>
+          <th>Category</th>
+          <th>Ward / Bed</th>
+          <th>Outcome</th>
+          <th>VSS</th>
+          <th>Complication</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:#94a3b8;font-size:11px;margin-top:8px">
+    Generated from Surgical Photo Vault · ${new Date().toLocaleString("en-IN")}
+  </p>
+</div>
+</body>
+</html>`;
+}
+
+// ── LOGBOOK MODAL ─────────────────────────────────────────────
+function LogbookModal({ patients, onClose }) {
+  const [residentFilter, setResidentFilter] = useState("All");
+  const [generating, setGenerating]         = useState(false);
+
+  const residents = ["All", ...Array.from(new Set(
+    patients.map(p=>p.resident_name).filter(Boolean)
+  )).sort()];
+
+  const filtered = residentFilter==="All"
+    ? patients
+    : patients.filter(p=>p.resident_name===residentFilter);
+
+  const exportLogbook = async () => {
+    if (!filtered.length) return alert("No cases for this resident.");
+    setGenerating(true);
+
+    // Fetch outcomes for all filtered patients
+    const ids = filtered.map(p=>p.id);
+    const outcomes = {};
+    const { data: ocData } = await supabase
+      .from("patient_outcomes").select("*").in("patient_id", ids);
+    (ocData||[]).forEach(o => { outcomes[o.patient_id] = o; });
+
+    const resName = residentFilter==="All" ? "All Residents" : residentFilter;
+    const html = generateLogbookHTML(resName, filtered, outcomes);
+    const blob = new Blob([html], { type:"text/html" });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement("a");
+    a.href     = url;
+    a.download = `Logbook_${safeName(resName)}_${new Date().toLocaleDateString("en-IN").replace(/\//g,"-")}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setGenerating(false);
+  };
+
+  const printLogbook = async () => {
+    if (!filtered.length) return alert("No cases for this resident.");
+    setGenerating(true);
+    const ids = filtered.map(p=>p.id);
+    const outcomes = {};
+    const { data: ocData } = await supabase
+      .from("patient_outcomes").select("*").in("patient_id", ids);
+    (ocData||[]).forEach(o => { outcomes[o.patient_id] = o; });
+    const resName = residentFilter==="All" ? "All Residents" : residentFilter;
+    const html = generateLogbookHTML(resName, filtered, outcomes);
+    const win = window.open("","_blank");
+    win.document.write(html);
+    win.document.close();
+    win.onload = () => { win.print(); };
+    setGenerating(false);
+  };
+
+  return (
+    <div style={S.overlay}>
+      <div style={{ ...S.modal, width:500, padding:0 }}>
+        <div style={{ background:"linear-gradient(135deg,#0f172a,#312e81)", padding:"16px 24px", borderRadius:"20px 20px 0 0" }}>
+          <p style={{ margin:0, color:"#fff", fontWeight:900, fontSize:16 }}>📋 Resident Logbook Export</p>
+          <p style={{ margin:"2px 0 0", color:"#a5b4fc", fontSize:12 }}>
+            Generate a publishable HTML logbook — open in browser and Print → Save as PDF
+          </p>
+        </div>
+        <div style={{ padding:20 }}>
+
+          {/* Resident selector */}
+          <div style={{ marginBottom:16 }}>
+            <label style={S.label}>Select Resident</label>
+            <select style={S.input} value={residentFilter}
+              onChange={e=>setResidentFilter(e.target.value)}>
+              {residents.map(r=>(
+                <option key={r} value={r}>
+                  {r==="All" ? `All Residents (${patients.length} cases)` : `Dr. ${r} (${patients.filter(p=>p.resident_name===r).length} cases)`}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Preview stats */}
+          <div style={{ background:"#f8fafc", border:"1px solid #e2e8f0", borderRadius:12, padding:14, marginBottom:16 }}>
+            <p style={{ margin:"0 0 10px", fontWeight:800, color:"#1e293b", fontSize:13 }}>
+              📊 Logbook Preview
+            </p>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8 }}>
+              {[
+                { l:"Total Cases",  v:filtered.length,         c:"#6366f1" },
+                { l:"Categories",   v:new Set(filtered.map(p=>p.category)).size, c:"#3b82f6" },
+                { l:"With Outcome", v:0, c:"#059669" }, // placeholder, real count on export
+              ].map(({l,v,c})=>(
+                <div key={l} style={{ textAlign:"center", background:"#fff",
+                  borderRadius:10, padding:"10px 6px", border:`2px solid ${c}22` }}>
+                  <p style={{ margin:0, fontSize:20, fontWeight:900, color:c }}>{v}</p>
+                  <p style={{ margin:0, fontSize:10, color:"#94a3b8", fontWeight:700 }}>{l}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Category breakdown preview */}
+            {filtered.length > 0 && (
+              <div style={{ marginTop:12 }}>
+                {Object.entries(
+                  filtered.reduce((acc,p)=>{ acc[p.category]=(acc[p.category]||0)+1; return acc; },{})
+                ).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([cat,n])=>(
+                  <div key={cat} style={{ display:"flex", alignItems:"center", gap:8, marginBottom:6 }}>
+                    <div style={{ width:10, height:10, borderRadius:"50%",
+                      background:catColors[cat]||"#94a3b8", flexShrink:0 }} />
+                    <div style={{ flex:1, background:"#f1f5f9", borderRadius:99, height:6, overflow:"hidden" }}>
+                      <div style={{ width:`${(n/filtered.length)*100}%`,
+                        height:"100%", background:catColors[cat]||"#94a3b8", borderRadius:99 }} />
+                    </div>
+                    <span style={{ fontSize:11, color:"#475569", fontWeight:700, minWidth:80 }}>
+                      {cat} ({n})
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div style={{ background:"#eff6ff", border:"1px solid #bfdbfe", borderRadius:10,
+            padding:"10px 14px", marginBottom:16, fontSize:12, color:"#1d4ed8" }}>
+            💡 The exported file is an <b>HTML file</b>. Open it in Chrome/Edge, then
+            press <b>Ctrl+P → Save as PDF</b> to get a printable logbook for submission.
+          </div>
+
+          <div style={{ display:"flex", gap:8 }}>
+            <button style={{ ...S.btnPrimary, flex:2 }} onClick={exportLogbook} disabled={generating||!filtered.length}>
+              {generating ? "Generating..." : "⬇️ Download Logbook"}
+            </button>
+            <button style={{ background:"#7c3aed", color:"#fff", border:"none",
+              borderRadius:10, padding:"10px 16px", cursor:"pointer", fontWeight:700,
+              fontSize:14, flex:1 }}
+              onClick={printLogbook} disabled={generating||!filtered.length}>
+              🖨️ Print
+            </button>
+            <button style={{ ...S.btnGhost, flex:1 }} onClick={onClose}>Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 // ── OUTCOME MODAL ────────────────────────────────────────────
@@ -230,10 +565,23 @@ function SideBySideViewer({ allPhotos, onClose }) {
 }
 
 // ── PATIENT MODAL ────────────────────────────────────────────
-function PatientModal({ onClose, onSaved, existing }) {
-  const blank = { name:"", uhid:"", age:"", gender:"Male", diagnosis:"", ward:"", bed_number:"", category:"Burns", resident_name:"" };
-  const [f, setF] = useState(existing ? { ...existing } : blank);
+function PatientModal({ onClose, onSaved, existing, residentList }) {
+  const blank = { name:"", uhid:"", age:"", gender:"Male", diagnosis:"",
+    ward:"", bed_number:"", category:"Burns", resident_name:"", phone:"" };
+  const [f, setF]           = useState(existing ? { ...existing } : blank);
   const [saving, setSaving] = useState(false);
+  // For custom resident entry when "Add new..." is selected
+  const [customResident, setCustomResident] = useState(false);
+
+  const handleResidentChange = (val) => {
+    if (val === "__new__") {
+      setCustomResident(true);
+      setF({...f, resident_name:""});
+    } else {
+      setCustomResident(false);
+      setF({...f, resident_name:val});
+    }
+  };
 
   const save = async () => {
     if (!f.name.trim() || !f.uhid.trim()) return alert("Name and UHID required");
@@ -251,15 +599,21 @@ function PatientModal({ onClose, onSaved, existing }) {
     onSaved(data); onClose();
   };
 
+  // Determine dropdown value
+  const dropdownValue = customResident ? "__new__"
+    : (residentList.includes(f.resident_name) ? f.resident_name : (f.resident_name ? "__new__" : ""));
+
   return (
     <div style={S.overlay}>
-      <div style={{ ...S.modal, width:460, padding:0 }}>
+      <div style={{ ...S.modal, width:480, padding:0 }}>
         <div style={{ background:"linear-gradient(135deg,#1e40af,#3b82f6)", padding:"16px 24px", borderRadius:"20px 20px 0 0" }}>
           <p style={{ margin:0, color:"#fff", fontWeight:900, fontSize:16 }}>{existing?"✏️ Edit Patient":"➕ New Patient"}</p>
         </div>
         <div style={{ padding:20 }}>
+
+          {/* Row 1: Name + UHID */}
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
-            {[["name","Full Name *"],["uhid","UHID / MRD *"],["age","Age"],["bed_number","Bed No"],["ward","Ward"],["resident_name","Resident Name"]].map(([k,lbl])=>(
+            {[["name","Full Name *"],["uhid","UHID / MRD *"]].map(([k,lbl])=>(
               <div key={k}>
                 <label style={S.label}>{lbl}</label>
                 <input style={S.input} value={f[k]||""} placeholder={lbl}
@@ -267,12 +621,43 @@ function PatientModal({ onClose, onSaved, existing }) {
               </div>
             ))}
           </div>
+
+          {/* Row 2: Age + Gender */}
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
+            <div>
+              <label style={S.label}>Age</label>
+              <input style={S.input} value={f.age||""} placeholder="Age"
+                onChange={e=>setF({...f,age:e.target.value})} />
+            </div>
             <div>
               <label style={S.label}>Gender</label>
               <select style={S.input} value={f.gender} onChange={e=>setF({...f,gender:e.target.value})}>
                 <option>Male</option><option>Female</option><option>Other</option>
               </select>
+            </div>
+          </div>
+
+          {/* Row 3: Phone + Bed */}
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
+            <div>
+              <label style={S.label}>Phone Number</label>
+              <input style={S.input} value={f.phone||""} placeholder="Patient phone"
+                type="tel"
+                onChange={e=>setF({...f,phone:e.target.value})} />
+            </div>
+            <div>
+              <label style={S.label}>Bed No</label>
+              <input style={S.input} value={f.bed_number||""} placeholder="Bed No"
+                onChange={e=>setF({...f,bed_number:e.target.value})} />
+            </div>
+          </div>
+
+          {/* Row 4: Ward + Category */}
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
+            <div>
+              <label style={S.label}>Ward</label>
+              <input style={S.input} value={f.ward||""} placeholder="Ward"
+                onChange={e=>setF({...f,ward:e.target.value})} />
             </div>
             <div>
               <label style={S.label}>Category</label>
@@ -281,11 +666,45 @@ function PatientModal({ onClose, onSaved, existing }) {
               </select>
             </div>
           </div>
+
+          {/* Resident dropdown */}
+          <div style={{ marginBottom:10 }}>
+            <label style={S.label}>Resident Name</label>
+            {residentList.length > 0 ? (
+              <>
+                <select
+                  style={{ ...S.input, marginBottom: customResident ? 8 : 0 }}
+                  value={dropdownValue}
+                  onChange={e=>handleResidentChange(e.target.value)}>
+                  <option value="">— Select Resident —</option>
+                  {residentList.map(r=>(
+                    <option key={r} value={r}>Dr. {r}</option>
+                  ))}
+                  <option value="__new__">➕ Add new resident...</option>
+                </select>
+                {customResident && (
+                  <input
+                    style={S.input}
+                    value={f.resident_name||""}
+                    placeholder="Type new resident name (without Dr.)"
+                    autoFocus
+                    onChange={e=>setF({...f,resident_name:e.target.value})}
+                  />
+                )}
+              </>
+            ) : (
+              <input style={S.input} value={f.resident_name||""} placeholder="Resident name"
+                onChange={e=>setF({...f,resident_name:e.target.value})} />
+            )}
+          </div>
+
+          {/* Diagnosis */}
           <div style={{ marginBottom:20 }}>
             <label style={S.label}>Diagnosis / Procedure</label>
             <input style={S.input} value={f.diagnosis||""} placeholder="e.g. Post-burn contracture release"
               onChange={e=>setF({...f,diagnosis:e.target.value})} />
           </div>
+
           <div style={{ display:"flex", gap:10 }}>
             <button style={{ ...S.btnPrimary, flex:1 }} onClick={save} disabled={saving}>
               {saving?"Saving...":existing?"Update":"Save Patient"}
@@ -299,7 +718,7 @@ function PatientModal({ onClose, onSaved, existing }) {
 }
 
 // ── CAPTION MODAL ─────────────────────────────────────────────
-function CaptionModal({ onConfirm, onSkip, onClose }) {
+function CaptionModal({ onConfirm, onSkip }) {
   const [caption, setCaption] = useState("");
   return (
     <div style={S.overlay}>
@@ -319,12 +738,8 @@ function CaptionModal({ onConfirm, onSkip, onClose }) {
             onKeyDown={e=>{ if(e.key==="Enter") onConfirm(caption); }}
           />
           <div style={{ display:"flex", gap:8 }}>
-            <button style={{ ...S.btnPrimary, flex:2 }} onClick={()=>onConfirm(caption)}>
-              ✓ Upload
-            </button>
-            <button style={{ ...S.btnGhost, flex:1 }} onClick={()=>onSkip()}>
-              Skip
-            </button>
+            <button style={{ ...S.btnPrimary, flex:2 }} onClick={()=>onConfirm(caption)}>✓ Upload</button>
+            <button style={{ ...S.btnGhost, flex:1 }} onClick={()=>onSkip()}>Skip</button>
           </div>
         </div>
       </div>
@@ -390,20 +805,9 @@ function PhaseUploadPanel({ phase, patientId, photos, onUploaded }) {
 
   return (
     <>
-      {showCaption && (
-        <CaptionModal
-          onConfirm={handleConfirm}
-          onSkip={handleSkip}
-          onClose={()=>{ setShowCaption(false); setPendingFiles(null); }}
-        />
-      )}
-
-      <div style={{
-        background:"#fff", borderRadius:16, padding:16, marginBottom:12,
-        boxShadow:"0 2px 8px rgba(0,0,0,0.06)",
-        borderTop:`3px solid ${phaseInfo.color}`,
-      }}>
-        {/* Phase header */}
+      {showCaption && <CaptionModal onConfirm={handleConfirm} onSkip={handleSkip} />}
+      <div style={{ background:"#fff", borderRadius:16, padding:16, marginBottom:12,
+        boxShadow:"0 2px 8px rgba(0,0,0,0.06)", borderTop:`3px solid ${phaseInfo.color}` }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
           <div style={{ display:"flex", alignItems:"center", gap:8 }}>
             <span style={{ fontSize:18 }}>{phaseInfo.icon}</span>
@@ -413,62 +817,35 @@ function PhaseUploadPanel({ phase, patientId, photos, onUploaded }) {
             </div>
           </div>
           <div style={{ display:"flex", gap:8 }}>
-            {/* Hidden inputs */}
-            <input
-              ref={cameraRef}
-              type="file" accept="image/*" capture="environment" multiple
-              style={{ display:"none" }}
-              onChange={e=>handleFiles(e.target.files)}
-            />
-            <input
-              ref={galleryRef}
-              type="file" accept="image/*" multiple
-              style={{ display:"none" }}
-              onChange={e=>handleFiles(e.target.files)}
-            />
-            {/* Camera button (opens rear camera on mobile) */}
-            <button
-              style={{
-                background: phaseInfo.color, color:"#fff", border:"none",
-                borderRadius:10, padding:"9px 14px", cursor:"pointer",
-                fontWeight:700, fontSize:13, display:"flex", alignItems:"center", gap:6,
-                opacity: uploading ? 0.6 : 1,
-              }}
-              onClick={()=>cameraRef.current.click()}
-              disabled={uploading}
-              title="Take photo with camera"
-            >
+            <input ref={cameraRef} type="file" accept="image/*" capture="environment" multiple
+              style={{ display:"none" }} onChange={e=>handleFiles(e.target.files)} />
+            <input ref={galleryRef} type="file" accept="image/*" multiple
+              style={{ display:"none" }} onChange={e=>handleFiles(e.target.files)} />
+            <button style={{ background:phaseInfo.color, color:"#fff", border:"none",
+              borderRadius:10, padding:"9px 14px", cursor:"pointer", fontWeight:700,
+              fontSize:13, opacity:uploading?0.6:1 }}
+              onClick={()=>cameraRef.current.click()} disabled={uploading}>
               📷 Camera
             </button>
-            {/* Gallery button (choose from files) */}
-            <button
-              style={{
-                background:"#f1f5f9", color:"#475569",
-                border:`1.5px solid ${phaseInfo.color}33`,
-                borderRadius:10, padding:"9px 14px", cursor:"pointer",
-                fontWeight:700, fontSize:13, display:"flex", alignItems:"center", gap:6,
-                opacity: uploading ? 0.6 : 1,
-              }}
-              onClick={()=>galleryRef.current.click()}
-              disabled={uploading}
-              title="Choose from gallery"
-            >
+            <button style={{ background:"#f1f5f9", color:"#475569",
+              border:`1.5px solid ${phaseInfo.color}33`, borderRadius:10,
+              padding:"9px 14px", cursor:"pointer", fontWeight:700,
+              fontSize:13, opacity:uploading?0.6:1 }}
+              onClick={()=>galleryRef.current.click()} disabled={uploading}>
               🖼️ Gallery
             </button>
           </div>
         </div>
 
-        {/* Upload spinner */}
         {uploading && (
           <div style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 12px",
-            background: phaseInfo.bg, borderRadius:10, marginBottom:10 }}>
-            <span style={{ fontSize:16, animation:"spin 1s linear infinite" }}>⏳</span>
-            <span style={{ color: phaseInfo.color, fontWeight:700, fontSize:13 }}>Uploading & compressing...</span>
+            background:phaseInfo.bg, borderRadius:10, marginBottom:10 }}>
+            <span style={{ fontSize:16 }}>⏳</span>
+            <span style={{ color:phaseInfo.color, fontWeight:700, fontSize:13 }}>Uploading & compressing...</span>
           </div>
         )}
 
-        {/* Photo grid */}
-        {photos.length > 0 && (
+        {photos.length > 0 ? (
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(88px,1fr))", gap:8 }}>
             {photos.map(p=>(
               <div key={p.id} style={{ position:"relative", borderRadius:10, overflow:"hidden",
@@ -484,24 +861,17 @@ function PhaseUploadPanel({ phase, patientId, photos, onUploaded }) {
                     </p>
                   </div>
                 )}
-                <button
-                  onClick={()=>deletePhoto(p)}
-                  style={{
-                    position:"absolute", top:4, right:4,
-                    background:"rgba(220,38,38,0.85)", color:"#fff",
-                    border:"none", borderRadius:"50%",
-                    width:22, height:22, cursor:"pointer",
-                    fontSize:11, lineHeight:"22px", textAlign:"center", padding:0,
-                    fontWeight:900,
-                  }}
-                  title="Delete photo"
-                >✕</button>
+                <button onClick={()=>deletePhoto(p)}
+                  style={{ position:"absolute", top:4, right:4,
+                    background:"rgba(220,38,38,0.85)", color:"#fff", border:"none",
+                    borderRadius:"50%", width:22, height:22, cursor:"pointer",
+                    fontSize:11, lineHeight:"22px", textAlign:"center", padding:0, fontWeight:900 }}>
+                  ✕
+                </button>
               </div>
             ))}
           </div>
-        )}
-
-        {photos.length === 0 && !uploading && (
+        ) : !uploading && (
           <div style={{ textAlign:"center", padding:"20px 0", color:"#cbd5e1" }}>
             <p style={{ fontSize:28, margin:"0 0 6px" }}>📂</p>
             <p style={{ margin:0, fontSize:13, fontWeight:600 }}>No photos yet</p>
@@ -514,7 +884,7 @@ function PhaseUploadPanel({ phase, patientId, photos, onUploaded }) {
 }
 
 // ── PATIENT DETAIL ───────────────────────────────────────────
-function PatientDetail({ patient, onBack, onDeleted }) {
+function PatientDetail({ patient, onBack, onDeleted, residentList }) {
   const [allPhotos, setAllPhotos]       = useState([]);
   const [outcome, setOutcome]           = useState(null);
   const [showEdit, setShowEdit]         = useState(false);
@@ -563,7 +933,8 @@ function PatientDetail({ patient, onBack, onDeleted }) {
   return (
     <div style={{ minHeight:"100vh", background:"#f1f5f9" }}>
       {showEdit && (
-        <PatientModal existing={current} onClose={()=>setShowEdit(false)}
+        <PatientModal existing={current} residentList={residentList}
+          onClose={()=>setShowEdit(false)}
           onSaved={u=>{ setCurrent(u); setShowEdit(false); }} />
       )}
       {showOutcome && (
@@ -572,7 +943,6 @@ function PatientDetail({ patient, onBack, onDeleted }) {
       )}
       {showCompare && <SideBySideViewer allPhotos={allPhotos} onClose={()=>setShowCompare(false)} />}
 
-      {/* Lightbox */}
       {lightbox && (
         <div style={{ ...S.overlay, background:"rgba(0,0,0,0.94)", zIndex:1000 }}
           onClick={()=>setLightbox(null)}>
@@ -591,10 +961,9 @@ function PatientDetail({ patient, onBack, onDeleted }) {
         </div>
       )}
 
-      {/* Export toast */}
       {exportStatus && (
         <div style={{ position:"fixed", bottom:24, left:"50%", transform:"translateX(-50%)",
-          background: exportStatus==="done"?"#059669":"#1e293b",
+          background:exportStatus==="done"?"#059669":"#1e293b",
           color:"#fff", padding:"12px 28px", borderRadius:12, fontWeight:700,
           zIndex:2000, fontSize:14, whiteSpace:"nowrap", boxShadow:"0 8px 24px rgba(0,0,0,0.3)" }}>
           {exportStatus==="picking"?"📁 Select folder..."
@@ -627,7 +996,8 @@ function PatientDetail({ patient, onBack, onDeleted }) {
               </p>
               <p style={{ color:"#94a3b8", margin:0, fontSize:13 }}>
                 {current.diagnosis}
-                {current.resident_name && ` · 👨‍⚕️ ${current.resident_name}`}
+                {current.resident_name && ` · 👨‍⚕️ Dr. ${current.resident_name}`}
+                {current.phone && ` · 📱 ${current.phone}`}
               </p>
             </div>
             <div style={{ display:"flex", gap:8 }}>
@@ -645,7 +1015,6 @@ function PatientDetail({ patient, onBack, onDeleted }) {
       </div>
 
       <div style={{ maxWidth:760, margin:"-50px auto 0", padding:"0 16px" }}>
-
         {/* Stats */}
         <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:8, marginBottom:14 }}>
           {[
@@ -672,9 +1041,8 @@ function PatientDetail({ patient, onBack, onDeleted }) {
             onClick={()=>setShowCompare(true)} disabled={allPhotos.length<2}>
             🔍 Compare
           </button>
-          <button
-            style={{ background:"#059669", color:"#fff", border:"none", borderRadius:10,
-              cursor:"pointer", fontWeight:700, fontSize:13, flex:1, padding:"11px" }}
+          <button style={{ background:"#059669", color:"#fff", border:"none", borderRadius:10,
+            cursor:"pointer", fontWeight:700, fontSize:13, flex:1, padding:"11px" }}
             onClick={handleExport}>
             💾 Export
           </button>
@@ -707,37 +1075,30 @@ function PatientDetail({ patient, onBack, onDeleted }) {
           </div>
         )}
 
-        {/* Phase tab switcher */}
+        {/* Phase tabs */}
         <div style={{ display:"flex", gap:8, marginBottom:14 }}>
           {Object.entries(PHASES).map(([key, info])=>(
             <button key={key} onClick={()=>setActivePhase(key)}
-              style={{
-                flex:1, padding:"10px 4px",
+              style={{ flex:1, padding:"10px 4px",
                 border:`2px solid ${activePhase===key ? info.color : "#e2e8f0"}`,
                 borderRadius:12, cursor:"pointer", fontWeight:800, fontSize:13,
-                background: activePhase===key ? info.bg : "#fff",
-                color: activePhase===key ? info.color : "#94a3b8",
-                transition:"all 0.2s",
-              }}>
+                background:activePhase===key ? info.bg : "#fff",
+                color:activePhase===key ? info.color : "#94a3b8",
+                transition:"all 0.2s" }}>
               {info.icon} {info.label}
               <span style={{ display:"block", fontSize:11, fontWeight:700,
-                color: activePhase===key ? info.color : "#cbd5e1" }}>
+                color:activePhase===key ? info.color : "#cbd5e1" }}>
                 {photosByPhase(key).length} photo{photosByPhase(key).length!==1?"s":""}
               </span>
             </button>
           ))}
         </div>
 
-        {/* Active phase upload panel */}
-        <PhaseUploadPanel
-          key={activePhase}
-          phase={activePhase}
-          patientId={current.id}
-          photos={photosByPhase(activePhase)}
-          onUploaded={fetchAll}
-        />
+        {/* Upload panel */}
+        <PhaseUploadPanel key={activePhase} phase={activePhase}
+          patientId={current.id} photos={photosByPhase(activePhase)} onUploaded={fetchAll} />
 
-        {/* All photos strip (tap to lightbox) */}
+        {/* All photos strip */}
         {allPhotos.length > 0 && (
           <div style={{ background:"#fff", borderRadius:14, padding:16,
             boxShadow:"0 2px 8px rgba(0,0,0,0.06)", marginTop:4, marginBottom:20 }}>
@@ -764,8 +1125,6 @@ function PatientDetail({ patient, onBack, onDeleted }) {
           </div>
         )}
       </div>
-
-      <style>{`@keyframes spin { to { transform:rotate(360deg); } }`}</style>
     </div>
   );
 }
@@ -776,6 +1135,7 @@ export default function App() {
   const [selected, setSelected]         = useState(null);
   const [showAdd, setShowAdd]           = useState(false);
   const [showResearch, setShowResearch] = useState(false);
+  const [showLogbook, setShowLogbook]   = useState(false);
   const [search, setSearch]             = useState("");
   const [filterCat, setFilterCat]       = useState("All");
   const [exportStatus, setExportStatus] = useState(null);
@@ -787,6 +1147,11 @@ export default function App() {
   };
 
   useEffect(() => { fetchPatients(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Unique sorted resident list from all patients
+  const residentList = Array.from(new Set(
+    patients.map(p=>p.resident_name).filter(Boolean)
+  )).sort();
 
   const handleExportAll = async () => {
     if (!filtered.length) return;
@@ -809,30 +1174,34 @@ export default function App() {
     const matchSearch = p.name?.toLowerCase().includes(q)
       || p.uhid?.toLowerCase().includes(q)
       || p.bed_number?.toLowerCase().includes(q)
-      || p.resident_name?.toLowerCase().includes(q);
+      || p.resident_name?.toLowerCase().includes(q)
+      || p.phone?.toLowerCase().includes(q);
     return matchSearch && (filterCat==="All" || p.category===filterCat);
   });
 
   if (showResearch)
     return <ResearchPage onClose={()=>{ setShowResearch(false); fetchPatients(); }} />;
   if (selected)
-    return <PatientDetail patient={selected}
+    return <PatientDetail patient={selected} residentList={residentList}
       onBack={()=>{ setSelected(null); fetchPatients(); }}
       onDeleted={()=>{ setSelected(null); fetchPatients(); }} />;
 
   return (
     <div style={{ minHeight:"100vh", background:"#f1f5f9" }}>
       {showAdd && (
-        <PatientModal onClose={()=>setShowAdd(false)}
+        <PatientModal residentList={residentList}
+          onClose={()=>setShowAdd(false)}
           onSaved={p=>{ fetchPatients(); setSelected(p); }} />
+      )}
+      {showLogbook && (
+        <LogbookModal patients={patients} onClose={()=>setShowLogbook(false)} />
       )}
 
       {exportStatus && (
         <div style={{ position:"fixed", bottom:24, left:"50%", transform:"translateX(-50%)",
-          background: exportStatus==="done"?"#059669":"#1e293b",
+          background:exportStatus==="done"?"#059669":"#1e293b",
           color:"#fff", padding:"12px 28px", borderRadius:12, fontWeight:700,
-          zIndex:2000, fontSize:14, whiteSpace:"nowrap",
-          boxShadow:"0 8px 24px rgba(0,0,0,0.3)" }}>
+          zIndex:2000, fontSize:14, whiteSpace:"nowrap", boxShadow:"0 8px 24px rgba(0,0,0,0.3)" }}>
           {exportStatus==="picking"?"📁 Choose folder..."
             :exportStatus==="done"?"✅ Export complete!"
             :exportStatus==="loading"?"🔄 Loading..."
@@ -845,20 +1214,19 @@ export default function App() {
         <div style={{ maxWidth:760, margin:"0 auto" }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
             flexWrap:"wrap", gap:12, marginBottom:20 }}>
-            <div>
-              <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-                <span style={{ fontSize:24 }}>🏥</span>
-                <div>
-                  <h1 style={{ margin:0, color:"#fff", fontSize:20, fontWeight:900, lineHeight:1.1 }}>
-                    Surgical Photo Vault
-                  </h1>
-                  <p style={{ margin:0, color:"#93c5fd", fontSize:12 }}>
-                    {patients.length} patient{patients.length!==1?"s":""}
-                  </p>
-                </div>
+            <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+              <span style={{ fontSize:24 }}>🏥</span>
+              <div>
+                <h1 style={{ margin:0, color:"#fff", fontSize:20, fontWeight:900, lineHeight:1.1 }}>
+                  Surgical Photo Vault
+                </h1>
+                <p style={{ margin:0, color:"#93c5fd", fontSize:12 }}>
+                  {patients.length} patient{patients.length!==1?"s":""}
+                  {residentList.length > 0 && ` · ${residentList.length} resident${residentList.length!==1?"s":""}`}
+                </p>
               </div>
             </div>
-            <div style={{ display:"flex", gap:8 }}>
+            <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
               <button
                 style={{ background:"rgba(255,255,255,0.1)", border:"1px solid rgba(255,255,255,0.2)",
                   color:"#fff", borderRadius:10, padding:"9px 14px", cursor:"pointer", fontWeight:700, fontSize:13 }}
@@ -866,12 +1234,20 @@ export default function App() {
                 🔬 Research
               </button>
               <button
+                style={{ background:"rgba(99,102,241,0.85)", color:"#fff", border:"1px solid rgba(165,180,252,0.3)",
+                  borderRadius:10, padding:"9px 14px", cursor:"pointer", fontWeight:700, fontSize:13,
+                  opacity: patients.length===0 ? 0.4 : 1 }}
+                onClick={()=>setShowLogbook(true)}
+                disabled={patients.length===0}
+                title="Export resident logbook">
+                📋 Logbook
+              </button>
+              <button
                 style={{ background:"#059669", color:"#fff", border:"none",
                   borderRadius:10, padding:"9px 14px", cursor:"pointer", fontWeight:700, fontSize:13,
                   opacity: patients.length===0 ? 0.4 : 1 }}
                 onClick={handleExportAll}
-                disabled={patients.length===0}
-                title="Export all visible patients to folder">
+                disabled={patients.length===0}>
                 💾 Export All
               </button>
               <button
@@ -888,25 +1264,45 @@ export default function App() {
             style={{ width:"100%", border:"none", borderRadius:12, padding:"11px 16px",
               fontSize:14, outline:"none", boxSizing:"border-box",
               background:"rgba(255,255,255,0.1)", color:"#fff", marginBottom:10 }}
-            placeholder="🔍  Search by name, UHID, bed, resident..."
+            placeholder="🔍  Search name, UHID, bed, resident, phone..."
             value={search} onChange={e=>setSearch(e.target.value)}
           />
+
+          {/* Resident filter pills */}
+          {residentList.length > 0 && (
+            <div style={{ display:"flex", gap:6, overflowX:"auto", paddingBottom:6, marginBottom:6 }}>
+              <button
+                onClick={()=>setSearch("")}
+                style={{ flexShrink:0, padding:"4px 12px", borderRadius:99, cursor:"pointer",
+                  fontWeight:700, fontSize:11, border:"none", whiteSpace:"nowrap",
+                  background:"rgba(165,180,252,0.2)", color:"rgba(255,255,255,0.7)" }}>
+                👨‍⚕️ Residents:
+              </button>
+              {residentList.map(r=>(
+                <button key={r}
+                  onClick={()=>setSearch(r)}
+                  style={{ flexShrink:0, padding:"4px 12px", borderRadius:99, cursor:"pointer",
+                    fontWeight:700, fontSize:11, border:"none", whiteSpace:"nowrap",
+                    background: search===r ? "#fff" : "rgba(255,255,255,0.12)",
+                    color: search===r ? "#1e293b" : "rgba(255,255,255,0.8)" }}>
+                  Dr. {r} ({patients.filter(p=>p.resident_name===r).length})
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Category filter */}
           <div style={{ display:"flex", gap:6, overflowX:"auto", paddingBottom:4 }}>
             {["All", ...CATEGORIES].map(cat=>(
               <button key={cat} onClick={()=>setFilterCat(cat)}
-                style={{
-                  flexShrink:0, padding:"5px 14px",
-                  borderRadius:99, cursor:"pointer", fontWeight:700, fontSize:12,
-                  border:"none", whiteSpace:"nowrap",
+                style={{ flexShrink:0, padding:"5px 14px", borderRadius:99, cursor:"pointer",
+                  fontWeight:700, fontSize:12, border:"none", whiteSpace:"nowrap",
                   background: filterCat===cat
                     ? (cat==="All"?"#fff":(catColors[cat]||"#6366f1"))
                     : "rgba(255,255,255,0.12)",
                   color: filterCat===cat
                     ? (cat==="All"?"#1e293b":"#fff")
-                    : "rgba(255,255,255,0.7)",
-                }}>
+                    : "rgba(255,255,255,0.7)" }}>
                 {cat} {cat!=="All" && `(${patients.filter(p=>p.category===cat).length})`}
               </button>
             ))}
@@ -931,14 +1327,11 @@ export default function App() {
           </div>
         ) : (
           <>
-            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
-              <p style={{ margin:0, fontWeight:700, color:"#64748b", fontSize:13 }}>
-                {filtered.length} patient{filtered.length!==1?"s":""}
-                {filterCat!=="All" && ` · ${filterCat}`}
-              </p>
-
-            </div>
-
+            <p style={{ margin:"0 0 12px", fontWeight:700, color:"#64748b", fontSize:13 }}>
+              {filtered.length} patient{filtered.length!==1?"s":""}
+              {filterCat!=="All" && ` · ${filterCat}`}
+              {search && ` · "${search}"`}
+            </p>
             {filtered.map(pat=>{
               const cc = catColors[pat.category]||"#94a3b8";
               return (
@@ -947,11 +1340,9 @@ export default function App() {
                     marginBottom:10, cursor:"pointer",
                     boxShadow:"0 2px 8px rgba(0,0,0,0.06)",
                     borderLeft:`4px solid ${cc}`,
-                    transition:"box-shadow 0.2s, transform 0.15s",
-                  }}
+                    transition:"box-shadow 0.2s, transform 0.15s" }}
                   onMouseEnter={e=>{ e.currentTarget.style.boxShadow="0 6px 20px rgba(0,0,0,0.12)"; e.currentTarget.style.transform="translateY(-1px)"; }}
-                  onMouseLeave={e=>{ e.currentTarget.style.boxShadow="0 2px 8px rgba(0,0,0,0.06)"; e.currentTarget.style.transform="none"; }}
-                >
+                  onMouseLeave={e=>{ e.currentTarget.style.boxShadow="0 2px 8px rgba(0,0,0,0.06)"; e.currentTarget.style.transform="none"; }}>
                   <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:8 }}>
                     <div style={{ flex:1, minWidth:0 }}>
                       <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap", marginBottom:4 }}>
@@ -965,7 +1356,8 @@ export default function App() {
                         UHID: <b>{pat.uhid}</b>
                         {pat.bed_number && ` · Bed ${pat.bed_number}`}
                         {pat.ward && ` · ${pat.ward}`}
-                        {pat.resident_name && ` · 👨‍⚕️ ${pat.resident_name}`}
+                        {pat.resident_name && ` · 👨‍⚕️ Dr. ${pat.resident_name}`}
+                        {pat.phone && ` · 📱 ${pat.phone}`}
                       </p>
                       {pat.diagnosis && (
                         <p style={{ margin:"3px 0 0", color:"#94a3b8", fontSize:12,
