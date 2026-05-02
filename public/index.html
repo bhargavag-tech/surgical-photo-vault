@@ -34,6 +34,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="SurgVault" />
 ```
+```html
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/service-worker.js')
+        .then(r => console.log('SW registered'))
+        .catch(e => console.log('SW failed', e));
+    });
+  }
+</script>
+```
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
